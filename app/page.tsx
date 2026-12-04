@@ -10,6 +10,16 @@ type Data = { version: string; models: string[]; chats: Chat[] }; // the first m
 
 const Logo = ({ size }: { size: number }) => <img src="/icon.svg" width={size} height={size} alt="" />;
 
+// The motivation posters on the empty chat: one big word and a very serious, very silly line. A new one for every new chat.
+const POSTERS = [
+  ["Ambition", "The summit is just a mountain that hasn't met you yet."],
+  ["Synergy", "Two heads are better than one. A cloud is better than both."],
+  ["Momentum", "Objects in motion stay in motion. Type something."],
+  ["Leverage", "Give me a lever long enough and I will move your whole inbox."],
+  ["Destiny", "Your future called. It wants a short, clear plan."],
+  ["Hustle", "Rise. Grind. Ask a cloud."],
+];
+
 export default function Page() {
   const [name, setName] = useState("");
   const [code, setCode] = useState("");
@@ -19,7 +29,10 @@ export default function Page() {
   const [draft, setDraft] = useState("");
   const [waiting, setWaiting] = useState("");                // the question that the model is answering
   const [error, setError] = useState("");
+  const [poster, setPoster] = useState(0);                   // which motivation poster the empty chat shows
   const end = useRef<HTMLDivElement>(null);
+
+  useEffect(() => { if (chatId === null) setPoster(Math.floor(Math.random() * POSTERS.length)); }, [chatId]);
 
   useEffect(() => { if (localStorage.code) load(); }, []);   // the browser remembers the name and the code
   useEffect(() => {                                          // ask for news every three seconds
@@ -87,9 +100,9 @@ export default function Page() {
   if (!data) {
     return (
       <form className="gate" onSubmit={enter}>
-        <div className="mascot"><Logo size={132} /></div>
-        <h1>Hi, I&apos;m {NAME}</h1>
-        <p>A small cloud with big opinions. Tell me who you are and the access code.</p>
+        <div className="mascot"><Logo size={120} /></div>
+        <h1>{NAME}</h1>
+        <p>Your overconfident motivational cloud. Greatness starts with your name and the access code.</p>
         {error && <p className="error">{error}</p>}
         <input aria-label="Your name" placeholder="Your name" value={name} onChange={(e) => setName(e.target.value)} autoFocus required />
         <input aria-label="Access code" type="password" placeholder="Access code" value={code} onChange={(e) => setCode(e.target.value)} required />
@@ -118,7 +131,7 @@ export default function Page() {
       </aside>
       <main className={messages.length ? "" : "start"}>
         <div className="messages">
-          {messages.length === 0 && <div className="hello"><div className="mascot"><Logo size={96} /></div><h1>What can I help you with?</h1><p>Ask away. I&apos;ll be honest, and maybe a little sassy.</p></div>}
+          {messages.length === 0 && <div className="hello"><div className="mascot"><Logo size={96} /></div><h1>{POSTERS[poster][0]}</h1><p>{POSTERS[poster][1]}</p></div>}
           {messages.map((m, i) => (
             <div key={i} className={`message ${m.role}`}>
               {m.role === "assistant" && <div className="face">{i === messages.length - 1 && <Logo size={28} />}</div>}
