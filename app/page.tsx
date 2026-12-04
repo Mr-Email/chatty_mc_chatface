@@ -87,12 +87,12 @@ export default function Page() {
   if (!data) {
     return (
       <form className="gate" onSubmit={enter}>
-        <Logo size={72} />
+        <div className="mascot"><Logo size={132} /></div>
         <h1>Hi, I&apos;m {NAME}</h1>
-        <p>Who are you, and what is the access code?</p>
+        <p>A small cloud with big opinions. Tell me who you are and the access code.</p>
         {error && <p className="error">{error}</p>}
-        <input placeholder="Your name" value={name} onChange={(e) => setName(e.target.value)} autoFocus required />
-        <input type="password" placeholder="Access code" value={code} onChange={(e) => setCode(e.target.value)} required />
+        <input aria-label="Your name" placeholder="Your name" value={name} onChange={(e) => setName(e.target.value)} autoFocus required />
+        <input aria-label="Access code" type="password" placeholder="Access code" value={code} onChange={(e) => setCode(e.target.value)} required />
         <button className="primary">Let&apos;s go</button>
       </form>
     );
@@ -103,18 +103,22 @@ export default function Page() {
   return (
     <div className="app">
       <aside>
-        <div className="brand"><Logo size={30} /> {NAME}</div>
+        <div className="brand"><Logo size={40} /> {NAME}</div>
         <button className="new" disabled={!!waiting} onClick={() => { location.hash = ""; }}><span>+</span> New chat</button>
         <nav>
           {data.chats.map((c) => (
             <button key={c.id} className={c.id === chatId ? "active" : ""} disabled={!!waiting} onClick={() => { location.hash = String(c.id); }}>{c.title}</button>
           ))}
         </nav>
-        <footer>{localStorage.name} · <button onClick={leave}>Log out</button><br />Version {data.version}</footer>
+        <footer>
+          <span className="who">{localStorage.name}</span>
+          <button onClick={leave}>Log out</button>
+          <span className="version">Version {data.version}</span>
+        </footer>
       </aside>
       <main className={messages.length ? "" : "start"}>
         <div className="messages">
-          {messages.length === 0 && <div className="hello"><Logo size={64} /><h1>What can I help you with?</h1></div>}
+          {messages.length === 0 && <div className="hello"><div className="mascot"><Logo size={96} /></div><h1>What can I help you with?</h1><p>Ask away. I&apos;ll be honest, and maybe a little sassy.</p></div>}
           {messages.map((m, i) => (
             <div key={i} className={`message ${m.role}`}>
               {m.role === "assistant" && <div className="face">{i === messages.length - 1 && <Logo size={28} />}</div>}
